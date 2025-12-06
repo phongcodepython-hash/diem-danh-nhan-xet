@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm Danh và Nhận Xét</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .block-selector {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .block-btn {
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: white;
+            color: #667eea;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .block-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .block-btn.active {
+            background: #667eea;
+            color: white;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .class-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .class-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .class-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #764ba2;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #653a8a;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        .attendance-table th {
+            background: #667eea;
+            color: white;
+        }
+
+        .attendance-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .summary-item label {
+            display: block;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .summary-item input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+        }
+
+        .history {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .history h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .history-date {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .history-content {
+            color: #555;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📋 Điểm Danh và Nhận Xét Lớp Học</h1>
+
+        <div class="block-selector">
+            <button class="block-btn active" onclick="selectBlock(6)">Khối 6</button>
+            <button class="block-btn" onclick="selectBlock(7)">Khối 7</button>
+            <button class="block-btn" onclick="selectBlock(8)">Khối 8</button>
+            <button class="block-btn" onclick="selectBlock(9)">Khối 9</button>
+        </div>
+
+        <div class="classes-grid" id="classesGrid"></div>
+
+        <div class="history" id="historySection" style="display:none;">
+            <h3>📚 Lịch Sử Điểm Danh & Nhận Xét</h3>
+            <div id="historyContent"></div>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div id="attendanceModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Điểm Danh - <span id="attendanceClass"></span></h2>
+                <span class="close" onclick="closeModal('attendanceModal')">&times;</span>
+            </div>
+
+            <div class="attendance-summary">
+                <div class="summary-item">
+                    <label>Tổng Số Học Sinh</label>
+                    <input type="number" id="totalStudents" min="0" value="30">
+                </div>
+                <div class="summary-item">
+                    <label>Số Có Mặt</label>
+                    <input type="number" id="presentCount" min="0" value="0">
+                </div>
+                <div class="summary-item">
+                    <label>Số Vắng</label>
+                    <input type="number" id="absentCount" min="0" value="0">
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="saveAttendance()">💾 Lưu</button>
+                <button class="btn btn-danger" onclick="closeModal('attendanceModal')">✖ Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comment Modal -->
+    <div id="commentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Nhận Xét - <span id="commentClass"></span></h2>
+                <span class="close" onclick="closeModal('commentModal')">&times;</span>
+            </div>
+
+            <div class="form-group">
+                <label>Nhận Xét Lớp Học</label>
+                <textarea id="commentText" placeholder="Nhập nhận xét về lớp học..."></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="saveComment()">💾 Lưu</button>
+                <button class="btn btn-danger" onclick="closeModal('commentModal')">✖ Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rename Modal -->
+    <div id="renameModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Đổi Tên Lớp</h2>
+                <span class="close" onclick="closeModal('renameModal')">&times;</span>
+            </div>
+
+            <div class="form-group">
+                <label>Tên Lớp Mới</label>
+                <input type="text" id="renameInput" placeholder="Nhập tên lớp mới...">
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="confirmRename()">✔ Đồng Ý</button>
+                <button class="btn btn-danger" onclick="closeModal('renameModal')">✖ Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentBlock = 6;
+        let currentClass = '';
+        let data = JSON.parse(localStorage.getItem('classData')) || {};
+
+        const classNames = {
+            6: ['6A1', '6A2', '6A3', '6A4', '6A5', '6A6', '6A7'],
+            7: ['7A1', '7A2', '7A3', '7A4', '7A5', '7A6', '7A7'],
+            8: ['8A1', '8A2', '8A3', '8A4', '8A5', '8A6', '8A7'],
+            9: ['9A1', '9A2', '9A3', '9A4', '9A5', '9A6', '9A7']
+        };
+
+        function selectBlock(block) {
+            currentBlock = block;
+            document.querySelectorAll('.block-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderClasses();
+        }
+
+        function renderClasses() {
+            const grid = document.getElementById('classesGrid');
+            grid.innerHTML = '';
+            classNames[currentBlock].forEach(className => {
+                const card = document.createElement('div');
+                card.className = 'class-card';
+                card.innerHTML = `
+                    <div class="class-name">${className}</div>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="openAttendance('${className}')">📝 Điểm Danh</button>
+                        <button class="btn btn-primary" onclick="openComment('${className}')">💬 Nhận Xét</button>
+                        <button class="btn btn-secondary" onclick="openRename('${className}')">✏️ Đổi Tên</button>
+                        <button class="btn btn-success" onclick="showHistory('${className}')">📚 Lịch Sử</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function openAttendance(className) {
+            currentClass = className;
+            document.getElementById('attendanceClass').innerText = className;
+            document.getElementById('attendanceModal').style.display = 'block';
+        }
+
+        function openComment(className) {
+            currentClass = className;
+            document.getElementById('commentClass').innerText = className;
+            document.getElementById('commentText').value = '';
+            document.getElementById('commentModal').style.display = 'block';
+        }
+
+        function openRename(className) {
+            currentClass = className;
+            document.getElementById('renameInput').value = className;
+            document.getElementById('renameModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function getDate() {
+            const now = new Date();
+            return `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()} ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function saveAttendance() {
+            const total = document.getElementById('totalStudents').value;
+            const present = document.getElementById('presentCount').value;
+            const absent = document.getElementById('absentCount').value;
+
+            if (!data[currentClass]) data[currentClass] = { attendance: [], comments: [] };
+
+            data[currentClass].attendance.push({
+                date: getDate(),
+                total: total,
+                present: present,
+                absent: absent
+            });
+
+            localStorage.setItem('classData', JSON.stringify(data));
+            alert('✅ Lưu điểm danh thành công!');
+            closeModal('attendanceModal');
+        }
+
+        function saveComment() {
+            const comment = document.getElementById('commentText').value;
+            if (!comment.trim()) {
+                alert('⚠️ Vui lòng nhập nhận xét!');
+                return;
+            }
+
+            if (!data[currentClass]) data[currentClass] = { attendance: [], comments: [] };
+
+            data[currentClass].comments.push({
+                date: getDate(),
+                content: comment
+            });
+
+            localStorage.setItem('classData', JSON.stringify(data));
+            alert('✅ Lưu nhận xét thành công!');
+            closeModal('commentModal');
+        }
+
+        function confirmRename() {
+            const newName = document.getElementById('renameInput').value;
+            if (!newName.trim()) {
+                alert('⚠️ Vui lòng nhập tên lớp mới!');
+                return;
+            }
+
+            if (data[currentClass]) {
+                data[newName] = data[currentClass];
+                delete data[currentClass];
+            }
+
+            localStorage.setItem('classData', JSON.stringify(data));
+            alert('✅ Đổi tên lớp thành công!');
+            closeModal('renameModal');
+            renderClasses();
+        }
+
+        function showHistory(className) {
+            const classData = data[className] || { attendance: [], comments: [] };
+            const historyDiv = document.getElementById('historyContent');
+            let html = `<strong>${className}</strong><br>`;
+
+            if (classData.attendance.length === 0 && classData.comments.length === 0) {
+                html += '<p style="color: #999;">Không có lịch sử nào</p>';
+            } else {
+                classData.attendance.forEach(att => {
+                    html += `<div class="history-item">
+                        <div class="history-date">📝 Điểm Danh - ${att.date}</div>
+                        <div class="history-content">Tổng: ${att.total} | Có Mặt: ${att.present} | Vắng: ${att.absent}</div>
+                    </div>`;
+                });
+
+                classData.comments.forEach(cmt => {
+                    html += `<div class="history-item">
+                        <div class="history-date">💬 Nhận Xét - ${cmt.date}</div>
+                        <div class="history-content">${cmt.content}</div>
+                    </div>`;
+                });
+            }
+
+            historyDiv.innerHTML = html;
+            document.getElementById('historySection').style.display = 'block';
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        window.onclick = function (event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        renderClasses();
+    </script>
+</body>
+
+</html>
